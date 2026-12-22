@@ -111,7 +111,10 @@ const tJoint=tex(256,256,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fill
 const tDal=tex(256,256,(g,w,h)=>{g.fillStyle='#cbc5ba';g.fillRect(0,0,w,h);for(let i=0;i<260;i++){g.fillStyle=`rgba(${rnd()>.5?'255,255,255':'0,0,0'},.03)`;g.fillRect(rnd()*w,rnd()*h,50,30)}g.fillStyle='rgba(90,84,74,.5)';for(let k=0;k<4;k++){g.fillRect(0,k*64,w,2);g.fillRect((k%2)*64,k*64,2,64);g.fillRect((k%2)*64+128,k*64,2,64)}},1/2.4,1/2.4);
 const tNoir=tex(256,64,(g,w,h)=>{for(let x=0;x<w;x++){const k=.5+.5*Math.sin(x/w*Math.PI*2*16),v=22+k*20|0;g.fillStyle=`rgb(${v},${v},${v+2})`;g.fillRect(x,0,1,h)}},1/2.4,1);
 // tôle d'aluminium perforée blanc nacré : losanges de points plus ou moins ouverts, motif de 3,6 m
-const tRes=tex(1024,1024,(g,w,h)=>{g.fillStyle='#f3f4f3';g.fillRect(0,0,w,h);const n=4,p=w/n,k=9,d=p/k;for(let a=0;a<n*k;a++)for(let b=0;b<n*k;b++){const x=(a+.5)*d,y=(b+.5)*d,u=Math.abs((x/p)%1-.5)+Math.abs((y/p)%1-.5),v=((Math.floor(x/p)+Math.floor(y/p))%2)?.9:1.1,r=d*.47*Math.max(.12,1-u*1.25)*v;g.fillStyle='#a3a9ad';g.beginPath();g.arc(x,y,Math.min(r,d*.46),0,7);g.fill()}},1/3.6,1/3.6);
+const tRes=tex(1536,896,(g,w,h)=>{g.fillStyle='#f5f5f2';g.fillRect(0,0,w,h);const nx=48,ny=28,d=w/nx;g.fillStyle='#474c52';for(let a=0;a<nx;a++)for(let b=0;b<ny;b++){const x=(a+.5)/nx*2,y=(b+.5)/ny*2,m=(ox,oy)=>2*Math.abs(x-ox-Math.round(x-ox))+2*Math.abs(y-oy-Math.round(y-oy)),dA=m(0,0),dB=m(.5,.5),q=Math.min(dA,dB),r=d*.48*Math.max(.1,Math.pow(1-q,.55))*(dA<dB?1:.5);g.beginPath();g.arc((a+.5)*d,(b+.5)*d,r,0,7);g.fill()}g.fillStyle='rgba(118,124,129,.85)';g.fillRect(0,0,3,h);g.fillRect(0,0,w,3)},1/2.4,1/1.4);
+const tNerv=tex(256,256,(g,w,h)=>{for(let x=0;x<w;x++){const u=(x%64)/64,c=u<.56?[214,218,220]:u<.64?[150,156,160]:u<.9?[176,181,184]:[234,236,237];g.fillStyle=`rgb(${c})`;g.fillRect(x,0,1,h)}g.fillStyle='rgba(60,66,70,.5)';g.fillRect(0,0,w,2)},1,1/6);
+const tLame=tex(256,256,(g,w,h)=>{g.fillStyle='#0c0b0a';g.fillRect(0,0,w,h);for(let x=0;x<w;x+=32){const k=(rnd()-.5)*14;g.fillStyle=`rgb(${44+k|0},${41+k|0},${38+k|0})`;g.fillRect(x+3,0,26,h)}},1,1);
+const tCoque=tex(128,128,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.fillStyle='rgba(140,146,150,.75)';g.fillRect(0,0,2,h)},1/1.2,1/1.2);
 const tGril=tex(256,256,(g,w,h)=>{g.clearRect(0,0,w,h);g.fillStyle='#e9eaea';for(let i=0;i<16;i++)g.fillRect(i*16,0,7,h);g.fillStyle='#cfd2d3';for(let i=0;i<2;i++)g.fillRect(0,i*128,w,14)},1/4,1/4);
 const tBois=tex(256,256,(g,w,h)=>{for(let x=0;x<w;x+=16){const k=(rnd()-.5)*22;g.fillStyle=`rgb(${104+k|0},${82+k|0},${64+k|0})`;g.fillRect(x,0,15,h);g.fillStyle='#33281f';g.fillRect(x+15,0,1,h)}},1/2,1/2);
 const std=o=>new T.MeshStandardMaterial(o),D=T.DoubleSide;
@@ -120,7 +123,7 @@ const M={metal:std({map:tMetal,color:0xe9e6df,roughness:.55,metalness:.4,side:D,
  toit:std({color:0xb9bdbf,roughness:.8,metalness:.2,side:D,envMapIntensity:.6}),white:std({color:0xe9e7e2,roughness:.7,side:D}),grey:std({color:0x8f9396,roughness:.8,side:D,envMapIntensity:.6}),
  miroir:std({color:0xe3e8ec,roughness:.05,metalness:1,side:D,envMapIntensity:1.15}),inoxh:std({color:0xe6e9eb,roughness:.34,metalness:.62,side:D,envMapIntensity:.9}),pan:std({map:tJoint,color:0xf0f3f5,roughness:.12,metalness:.8,side:D,envMapIntensity:1.1}),noir:std({map:tNoir,color:0xffffff,roughness:.5,metalness:.35,side:D,envMapIntensity:.5}),
  alu:std({color:0xc5cacd,roughness:.3,metalness:.75,side:D,envMapIntensity:1}),soffite:std({color:0xdcdad4,roughness:.9,side:D}),bard:std({map:tPan,color:0xffffff,roughness:.6,metalness:.25,side:D,envMapIntensity:.6}),
- res:std({map:tRes,color:0xffffff,roughness:.5,metalness:0,side:D,envMapIntensity:.75,emissive:0xfff6ea,emissiveMap:tRes,emissiveIntensity:.13}),blanc:std({color:0xf4f4f1,roughness:.34,metalness:.05,side:D,envMapIntensity:.8}),gril:std({map:tGril,alphaTest:.5,roughness:.6,metalness:.2,side:D}),bois:std({map:tBois,roughness:.85,side:D,envMapIntensity:.4}),
+ res:std({map:tRes,color:0xffffff,roughness:.4,metalness:.1,side:D,envMapIntensity:.8,emissive:0xfff6ea,emissiveMap:tRes,emissiveIntensity:.13}),blanc:std({color:0xf4f4f1,roughness:.34,metalness:.05,side:D,envMapIntensity:.8}),gril:std({map:tGril,alphaTest:.5,roughness:.6,metalness:.2,side:D}),bois:std({map:tBois,roughness:.85,side:D,envMapIntensity:.4}),nerv:std({map:tNerv,color:0xffffff,roughness:.45,metalness:.5,side:D,envMapIntensity:.7}),lame:std({map:tLame,color:0xffffff,roughness:.8,side:D,envMapIntensity:.4}),coque:std({map:tCoque,color:0xf6f6f3,roughness:.3,metalness:.05,side:D,envMapIntensity:.8}),galva:std({color:0x9aa0a4,roughness:.5,metalness:.6,side:D}),porteS:std({color:0x858b90,roughness:.5,metalness:.4,side:D}),
  deck:std({map:tDeck,roughness:.9,side:D,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),grass:std({map:tGrass,roughness:1,side:D,envMapIntensity:.3,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2}),conc:std({color:0xb9b2a6,roughness:.9,side:D}),dalle:std({map:tDal,roughness:.95,side:D,envMapIntensity:.3,polygonOffset:true,polygonOffsetFactor:-3,polygonOffsetUnits:-3})};
 
 // ---------- constructeur de facettes
@@ -181,7 +184,7 @@ const reech=(P,pas)=>{const o=[];P.forEach((a,i)=>{const b=P[(i+1)%P.length],L=M
 function acrotere(Sx,N,yT,yR,par,ouvert){const A=Sx.map((p,i)=>[p[0],yT[i],p[1]]),B=Sx.map((p,i)=>[p[0]-N[i][0]*.4,yT[i],p[1]-N[i][1]*.4]);bande(A,B,M.alu,par,!ouvert);bande(B,Sx.map((p,i)=>[p[0]-N[i][0]*.4,yR[i]-.05,p[1]-N[i][1]*.4]),M.grey,par,!ouvert)}
 
 // nappe lisse : une liste de rangs, chacun une ligne de points fermée ; la trame de la tôle suit la longueur et le développé
-function nappe(rangs,mat,par,ouvert){const n=rangs[0].length,m=ouvert?n:n+1,pos=[],uv=[],ix=[],dv=new Float32Array(n);let L=[0];for(let i=1;i<m;i++){const a=rangs[0][(i-1)%n],b=rangs[0][i%n];L.push(L[i-1]+Math.hypot(b[0]-a[0],b[2]-a[2]))}const kf=ouvert?1:Math.round(L[m-1]/3.6)*3.6/L[m-1];
+function nappe(rangs,mat,par,ouvert){const n=rangs[0].length,m=ouvert?n:n+1,pos=[],uv=[],ix=[],dv=new Float32Array(n);let L=[0];for(let i=1;i<m;i++){const a=rangs[0][(i-1)%n],b=rangs[0][i%n];L.push(L[i-1]+Math.hypot(b[0]-a[0],b[2]-a[2]))}const kf=ouvert?1:Math.round(L[m-1]/2.4)*2.4/L[m-1];
  rangs.forEach((R0,r)=>{for(let i=0;i<m;i++){const p=R0[i%n];if(r&&i<n){const q=rangs[r-1][i];dv[i]+=Math.hypot(p[0]-q[0],p[1]-q[1],p[2]-q[2])}pos.push(...p);uv.push(L[i]*kf,dv[i%n])}});
  for(let r=0;r<rangs.length-1;r++)for(let i=0;i<m-1;i++){const a=r*m+i,b=a+m;ix.push(a,a+1,b+1,a,b+1,b)}
  const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(pos,3));g.setAttribute('uv',new T.Float32BufferAttribute(uv,2));g.setIndex(ix);g.computeVertexNormals();
@@ -198,6 +201,8 @@ const fiche=o=>{const k=new T.Mesh(vol(o.P,o.h),new T.MeshBasicMaterial({visible
 
 // porches des trois rues d'accès : l'enveloppe se soulève en arche
 const PORCHE=[[153,4.6],[232,5.6],[312,6]],NOMP={N:'Pôle Nord',O:'Pôle Ouest',S:'Pôle Sud',E:'Pôle Est',G:'Galets',R:'Pôle restauration'};
+// auvent : vers 7 m devant les pôles Nord et Sud, vers 5 m devant les pôles Est et Ouest (CPTA du centre)
+const HA=(()=>{const N=norm(RG.i),o=RG.i.map((p,i)=>{const x=p[0]+N[i][0]*4,z=p[1]+N[i][1]*4,b=GEO.vol.find(q=>q.t==='pole'&&inP(q.p,x,z));return b?('NS'.includes(b.n)?7:5):5.6});for(let r=0;r<10;r++){const w=o.slice();for(let i=0;i<NS;i++)o[i]=(w[(i+NS-1)%NS]+2*w[i]+w[(i+1)%NS])/4}return o})(),haAt=(x,z)=>{let k=0,d=1e9;RG.i.forEach((p,i)=>{const q=(p[0]-x)**2+(p[1]-z)**2;if(q<d){d=q;k=i}});return HA[k]};
 await jauge(.22,'Pôles et façades');
 const rI=Math.PI;const surI=(x,z)=>{const c=proche(RG.i,x,z);return Math.hypot(c[0]-x,c[1]-z)<1.6};
 M.rive=std({color:0x74777a,roughness:.95,side:D,envMapIntensity:.3});
@@ -206,7 +211,7 @@ GEO.vol.forEach(b=>{if(b.t==='pole')b.p=reech(b.p,2).map(p=>{for(const[L,d]of[[R
 GEO.vol.forEach(b=>{if(b.t==='pole'){const P=b.p,N=norm(P),n=P.length,G=new Geo;let u=0;
   for(let i=0;i<n;i++){const a=P[i],c=P[(i+1)%n],L=Math.hypot(c[0]-a[0],c[1]-a[1]),A=(y,q)=>[q[0],y,q[1]];if(L<.02)continue;
    if(surI((a[0]+c[0])/2,(a[1]+c[1])/2)){G.quad('glass',A(0,a),A(0,c),A(3.5,c),A(3.5,a),1,u);G.quad('dark',A(3.5,a),A(3.5,c),A(3.62,c),A(3.62,a),0,u);G.quad('blanc',A(3.62,a),A(3.62,c),A(4.7,c),A(4.7,a),0,u);G.quad('res',A(4.7,a),A(4.7,c),A(12,c),A(12,a),0,u)}
-   else G.quad('bard',A(0,a),A(0,c),A(12,c),A(12,a),0,u);u+=L}
+   else{G.quad('conc',A(0,a),A(0,c),A(.45,c),A(.45,a),0,u);G.quad('nerv',A(.45,a),A(.45,c),A(12,c),A(12,a),0,u)}u+=L}
   G.done(shell);toit(b.p,haut);acrotere(P,N,P.map(()=>12),P.map(p=>hToit(p[0],p[1])),haut);
   {const q=d=>P.map((p,i)=>{const x=p[0]-N[i][0]*d,z=p[1]-N[i][1]*d;return[x,hToit(x,z)+.09,z]});bande(q(.35),q(3),M.rive,haut,true)}solids.push(b.p)}
  else if(b.t==='gal'){// galet : vitrines en retrait sous une coque blanche arrondie, toiture en creux
@@ -214,10 +219,10 @@ GEO.vol.forEach(b=>{if(b.t==='pole'){const P=b.p,N=norm(P),n=P.length,G=new Geo;
   // le long côté tourné vers le parking est plein, le reste est vitré
   const dv=[CENTRE[0]-cg[0],CENTRE[1]-cg[1]],lv=Math.hypot(...dv);
   for(let i=0;i<n;i++){const a=V[i],c=V[(i+1)%n],L=Math.hypot(c[0]-a[0],c[2]-a[2]),plein=(N[i][0]*dv[0]+N[i][1]*dv[1])/lv>.72;G.quad(plein?'blanc':'glass',a,c,[c[0],3.15,c[2]],[a[0],3.15,a[2]],plein?0:1,u);u+=L}
-  G.done(shell);nappe([off(-.8,3.15),off(-.12,3.1),off(.12,3.35),off(.2,3.9),off(.05,4.5),off(-.4,5),off(-1.1,5.3),off(-1.9,H),off(-2.4,5.2),off(-2.5,4.75)],M.blanc,shell);
+  G.done(shell);nappe([off(-.8,3.15),off(-.12,3.1),off(.12,3.35),off(.2,3.9),off(.05,4.5),off(-.4,5),off(-1.1,5.3),off(-1.9,H),off(-2.4,5.2),off(-2.5,4.75)],M.coque,shell);
   const Pi=off(-2.4,0).map(p=>[p[0],p[2]]);toit(Pi,haut,4.8);solids.push(b.p)}
  else{const P=reech(b.p,2),N=norm(P),G=new Geo,H=b.h[0]+.5,mc=b.a<620&&ctr(b.p)[0]>50&&ctr(b.p)[1]>20;let u=0;P.forEach((a,i)=>{const c=P[(i+1)%P.length],L=Math.hypot(c[0]-a[0],c[1]-a[1]),A=(y,q)=>[q[0],y,q[1]],v=(u/9|0)%4!==3;
-   if(v){G.quad('glass',A(0,a),A(0,c),A(2.9,c),A(2.9,a),1,u);G.quad('bois',A(2.9,a),A(2.9,c),A(H,c),A(H,a),0,u)}else G.quad('bois',A(0,a),A(0,c),A(H,c),A(H,a),0,u);u+=L});
+   if(v){G.quad('glass',A(0,a),A(0,c),A(2.9,c),A(2.9,a),1,u);G.quad('dark',A(2.9,a),A(2.9,c),A(3.02,c),A(3.02,a),0,u);G.quad('lame',A(3.02,a),A(3.02,c),A(H,c),A(H,a),0,u)}else G.quad('lame',A(0,a),A(0,c),A(H,c),A(H,a),0,u);u+=L});
   G.done(shell);toit(b.p,haut,b.h[0]);acrotere(P,N,P.map(()=>H),P.map(()=>b.h[0]),haut);solids.push(b.p)}});
 await jauge(.34,'Enveloppe en tôle perforée');
 // enveloppe extérieure : coque de 12 m au-dessus de la voie de livraison (coupe côté ouest), soulevée aux trois porches
@@ -227,14 +232,16 @@ const peau=grp();{const O=RG.o,N=norm(O),st=O.map(p=>{const a=angl(p);let yb=0,f
  nappe([rang(-.9,0,1),...pr.map(q=>rang(...q))],M.res,peau);
  // poutre de rive intérieure et charpente à l'air libre jusqu'à l'arrière des pôles ; caillebotis au-dessus des porches
  const bI=O.map((p,i)=>[p[0]-N[i][0]*6.8,p[1]-N[i][1]*6.8]),G=new Geo,poutre=(a,b,y0,y1,w,h,m)=>{const l=Math.hypot(b[0]-a[0],b[1]-a[1])||1,nx=-(b[1]-a[1])/l*w,nz=(b[0]-a[0])/l*w,A=(p,k,y)=>[p[0]+nx*k,y,p[1]+nz*k];for(const k of[-1,1])G.quad(m,A(a,k,y0-h),A(b,k,y1-h),A(b,k,y1),A(a,k,y0));G.flat(m,A(a,-1,y0),A(b,-1,y1),A(b,1,y1),A(a,1,y0));G.flat(m,A(a,-1,y0-h),A(b,-1,y1-h),A(b,1,y1-h),A(a,1,y0-h))};
- const gr={p:[],u:[]};for(let i=0;i<NS;i++){const j=(i+1)%NS,E=RG.e,a=bI[i],b=bI[j],c=E[j],d=E[i],ta=st[i].t,tb=st[j].t;poutre(a,b,ta,tb,.12,.5,'blanc');const large=Math.hypot(a[0]-d[0],a[1]-d[1]);if(large<1.5)continue;
+ const gr={p:[],u:[]};for(let i=0;i<NS;i++){const j=(i+1)%NS,E=RG.e,a=bI[i],b=bI[j],c=E[j],d=E[i],ta=st[i].t,tb=st[j].t;poutre(a,b,ta,tb,.12,.5,'galva');const large=Math.hypot(a[0]-d[0],a[1]-d[1]);if(large<1.5)continue;
   const por=PORCHE.some(([k,h])=>ecart(angl(O[i]),k)<h*1.45)||ecart(angl(O[i]),44)<4;
-  if(por){const u=(p)=>[p[0],p[1]];for(const[p,y]of[[a,ta],[b,tb],[c,12],[a,ta],[c,12],[d,12]]){gr.p.push(p[0],y-.1,p[1]);gr.u.push(...u(p))}poutre(d,c,12,12,.35,1.5,'blanc')}
-  else{if(i%3===0)poutre(a,d,ta-.1,11.9,.1,.4,'blanc');if(i%6===0){const k=(i+3)%NS;poutre(a,E[k],ta-.15,11.85,.05,.16,'blanc');poutre(bI[k],d,ta-.15,11.85,.05,.16,'blanc')}const m1=[(a[0]+d[0])/2,(a[1]+d[1])/2],m2=[(b[0]+c[0])/2,(b[1]+c[1])/2];poutre(m1,m2,11.9,11.9,.06,.2,'blanc')}}
+  if(por){const u=(p)=>[p[0],p[1]];for(const[p,y]of[[a,ta],[b,tb],[c,12],[a,ta],[c,12],[d,12]]){gr.p.push(p[0],y-.1,p[1]);gr.u.push(...u(p))}poutre(d,c,12,12,.35,1.5,'galva')}
+  else{if(i%3===0){const q=[O[i][0]-N[i][0]*1.6,O[i][1]-N[i][1]*1.6];G.box('galva',q[0],0,q[1],.24,ta-.5,.24);poutre(q,a,ta-3.2,ta-.3,.05,.14,'galva')}if(i%3===0)poutre(a,d,ta-.1,11.9,.1,.4,'galva');if(i%6===0){const k=(i+3)%NS;poutre(a,E[k],ta-.15,11.85,.05,.16,'galva');poutre(bI[k],d,ta-.15,11.85,.05,.16,'galva')}const m1=[(a[0]+d[0])/2,(a[1]+d[1])/2],m2=[(b[0]+c[0])/2,(b[1]+c[1])/2];poutre(m1,m2,11.9,11.9,.06,.2,'galva')}}
  G.done(peau);const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(gr.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(gr.u,2));g.computeVertexNormals();const e=new T.Mesh(g,M.gril);e.castShadow=e.receiveShadow=true;peau.add(e)}
 // auvent de la promenade : sous-face relevée vers la cour, lèvre arrondie, dessus creusé jusqu'au haut de la façade (relevé laser et coupe)
-{const I=RG.i,N=norm(I),dl=I.map((p,i)=>cl(Math.hypot(p[0]-RG.l[i][0],p[1]-RG.l[i][1]),3.6,5.2)),rang=(k,y,e)=>I.map((p,i)=>{const d=dl[i]*k+(e||0);return[p[0]-N[i][0]*d,y,p[1]-N[i][1]*d]});
- nappe([rang(0,4.7,.06),rang(.3,4.85),rang(.65,5.2),rang(.93,5.65),rang(1,5.95),rang(.97,6.3),rang(.86,6.55),rang(.62,7.1),rang(.38,8.1),rang(.2,9.4),rang(.09,10.8),rang(.05,12)],M.res,peau);
+{const I=RG.i,N=norm(I),dl=I.map((p,i)=>cl(Math.hypot(p[0]-RG.l[i][0],p[1]-RG.l[i][1]),3.6,5.2)),rang=(k,f,e)=>I.map((p,i)=>{const d=dl[i]*k+(e||0);return[p[0]-N[i][0]*d,f(HA[i]),p[1]-N[i][1]*d]});
+ nappe([[0,h=>h-1.25,.06],[.3,h=>h-1.1],[.65,h=>h-.75],[.9,h=>h-.36],[.9,h=>h+.3],[.84,h=>h+.55],[.62,h=>h+1.1],[.38,h=>h+1.1+(10.9-h)*.3],[.2,h=>h+1.1+(10.9-h)*.55],[.09,h=>h+1.1+(10.9-h)*.8],[.05,h=>12]].map(q=>rang(...q)),M.res,peau);
+ // lèvre : tube lisse le long du bord de l'auvent
+ nappe(Array.from({length:11},(_,j)=>{const a=j/10*2*Math.PI;return I.map((p,i)=>{const d=dl[i]*.9+.06+Math.cos(a)*.35;return[p[0]-N[i][0]*d,HA[i]-.03+Math.sin(a)*.35,p[1]-N[i][1]*d]})}),M.blanc,peau);
  // au-dessus des passages : caillebotis entre l'auvent et une poutre, 9 m en arrière
  const gr={p:[],u:[]},G=new Geo;for(let i=0;i<NS;i++){const j=(i+1)%NS,q=k=>[I[k][0]+N[k][0]*9,I[k][1]+N[k][1]*9],a=I[i],b=I[j],c=q(j),d=q(i),m=[(a[0]+d[0])/2,(a[1]+d[1])/2];if(solids.some(P=>inP(P,m[0],m[1])))continue;for(const p of[a,b,c,a,c,d]){gr.p.push(p[0],11.9,p[1]);gr.u.push(p[0],p[1])}G.quad('blanc',[d[0],10.4,d[1]],[c[0],10.4,c[1]],[c[0],12,c[1]],[d[0],12,d[1]])}
  G.done(peau);const g=new T.BufferGeometry();g.setAttribute('position',new T.Float32BufferAttribute(gr.p,3));g.setAttribute('uv',new T.Float32BufferAttribute(gr.u,2));g.computeVertexNormals();const e=new T.Mesh(g,M.gril);e.castShadow=e.receiveShadow=true;peau.add(e)}
@@ -242,14 +249,20 @@ const peau=grp();{const O=RG.o,N=norm(O),st=O.map(p=>{const a=angl(p);let yb=0,f
 for(const[x,z,r,h]of[[227.5,-51,7,8.3],[244.5,-56,6,4.6]]){const e=new T.Mesh(new T.CylinderGeometry(r,r,h,40),M.grey);e.position.set(x,h/2,z);e.castShadow=e.receiveShadow=true;shell.add(e)}
 // cellules, fiches et enseignes au-dessus des vitrines
 const PAL={N:'#4f8fb8',O:'#b98a4e',S:'#6f9a5b',E:'#8d79b5',G:'#d0693f',R:'#c2a14a'},gEns=grp();M.ens=[];
-const enseigne=(t,x,y,z,ry,h)=>{const c=document.createElement('canvas'),g=c.getContext('2d'),f='600 88px Montserrat,"Segoe UI",system-ui,sans-serif';g.font=f;const w=Math.ceil(g.measureText(t).width)+20;c.width=w;c.height=112;g.font=f;g.fillStyle='#22262a';g.textBaseline='middle';g.fillText(t,10,58);const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=4;const m=std({map:tx,transparent:true,roughness:.6,emissive:0xffffff,emissiveMap:tx,emissiveIntensity:.12,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});M.ens.push(m);const e=new T.Mesh(new T.PlaneGeometry(h*w/112,h),m);e.position.set(x,y,z);e.rotation.y=ry;gEns.add(e)};
+const enseigne=(t,x,y,z,ry,h,col)=>{const c=document.createElement('canvas'),g=c.getContext('2d'),f='600 88px Montserrat,"Segoe UI",system-ui,sans-serif';g.font=f;const w=Math.ceil(g.measureText(t).width)+20;c.width=w;c.height=112;g.font=f;g.fillStyle=col||'#22262a';g.textBaseline='middle';g.fillText(t,10,58);const tx=new T.CanvasTexture(c);tx.colorSpace=T.SRGBColorSpace;tx.anisotropy=4;const m=std({map:tx,transparent:true,roughness:.6,emissive:0xffffff,emissiveMap:tx,emissiveIntensity:.12,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2,polygonOffsetUnits:-2});M.ens.push(m);const e=new T.Mesh(new T.PlaneGeometry(h*w/112,h),m);e.position.set(x,y,z);e.rotation.y=ry;gEns.add(e)};
 GEO.cel.forEach(c=>{const nom=c.n||(c.c?'Cellule '+c.c:'Cellule sans enseigne relevée'),pole=c.k==='N'||c.k==='O'||c.k==='S'||c.k==='E',h=pole?12:c.k==='G'?5.4:5.2;
  const o=fiche({nom,et:c.n||(c.c?'Cellule '+c.c:'·'),code:c.c||'',cat:c.k,surf:c.a,P:c.p,h,sans:!c.n});if(!c.n&&!c.c)o.l.className='v';
  if(!c.n)return;const noms=c.n.split(', ');
  // façade : portion du contour de la cellule la plus proche de la promenade
  const vol=GEO.vol.find(v=>inP(v.p,o.lp[0],o.lp[1]))||GEO.vol.reduce((a,v)=>dist(v.p,...o.lp)<dist(a.p,...o.lp)?v:a),L=pole?RG.i:vol.p,Q=reech(L,.8),N=norm(Q),cand=[];
  Q.forEach((q,i)=>{const m=[q[0]-N[i][0]*(pole?-1.6:1.4),q[1]-N[i][1]*(pole?-1.6:1.4)];if(!inP(c.p,m[0],m[1]))return;if(c.k==='G'){const d=[CENTRE[0]-q[0],CENTRE[1]-q[1]],l=Math.hypot(...d);if((N[i][0]*d[0]+N[i][1]*d[1])/l>-.25)return}cand.push(i)});
- if(!cand.length)return;noms.forEach((t,k)=>{const i=cand[Math.min(cand.length-1,Math.floor(cand.length*(k+.5)/noms.length))],q=Q[i],s=pole?-1:1,nx=N[i][0]*s,nz=N[i][1]*s,l=cand.length*.8/noms.length,ht=Math.min(pole?.95:.62,Math.max(.3,l*.8/(t.length*.62))),d=pole?.12:c.k==='G'?.26:.1,y=pole?4.14:c.k==='G'?3.85:3.7;enseigne(t,q[0]+nx*d,y,q[1]+nz*d,Math.atan2(nx,nz),ht)})});
+ if(!cand.length)return;noms.forEach((t,k)=>{const i=cand[Math.min(cand.length-1,Math.floor(cand.length*(k+.5)/noms.length))],q=Q[i],s=pole?-1:1,nx=N[i][0]*s,nz=N[i][1]*s,l=cand.length*.8/noms.length,ht=Math.min(pole?.95:.62,Math.max(.3,l*.8/(t.length*.62))),d=pole?.12:c.k==='G'?.26:.1,y=pole?4.14:c.k==='G'?3.85:3.7;enseigne(t,q[0]+nx*d,y,q[1]+nz*d,Math.atan2(nx,nz),ht,c.k==='R'?'#f4f1ea':0)});
+ if(!pole)return;
+ // façade de plus de 30 m : seconde enseigne en lettres décollées de la résille, au-dessus de l'auvent (charte du centre)
+ if(noms.length===1&&cand.length*.8>=30){const i=cand[cand.length>>1],q=Q[i],ha=haAt(q[0],q[1]),o=4.4*(ha<6?.37:.25)+.12;enseigne(noms[0],q[0]-N[i][0]*o,ha+3.75,q[1]-N[i][1]*o,Math.atan2(-N[i][0],-N[i][1]),1.5)}
+ // arrière : porte sectionnelle de livraison et issue de secours (figurées)
+ const Pv=reech(vol.p,1.5),Nv=norm(Pv),ar=[];Pv.forEach((q,i)=>{if(surI(q[0],q[1])||!inP(c.p,q[0]-Nv[i][0]*1.5,q[1]-Nv[i][1]*1.5))return;const d=[q[0]-CENTRE[0],q[1]-CENTRE[1]];if((Nv[i][0]*d[0]+Nv[i][1]*d[1])/Math.hypot(...d)>.6)ar.push(i)});
+ if(ar.length>6){const i=ar[ar.length>>1],q=Pv[i],n=Nv[i],pl=(w,h,o,m)=>{const e=new T.Mesh(new T.PlaneGeometry(w,h),m);e.position.set(q[0]+n[0]*.07-n[1]*o,h/2,q[1]+n[1]*.07+n[0]*o);e.rotation.y=Math.atan2(n[0],n[1]);shell.add(e)};pl(3.4,3.6,0,M.porteS);pl(1,2.15,3.8,M.dark)}});
 // vue « Cellules » : l'enveloppe et les toitures s'effacent, les cellules apparaissent en couleur
 const gCel=grp();gCel.visible=false;GEO.cel.forEach(c=>{const m=new T.Mesh(vol(c.p,4),std({color:c.n?PAL[c.k]:'#8f8a84',roughness:.75}));m.add(new T.LineSegments(new T.EdgesGeometry(m.geometry,30),new T.LineBasicMaterial({color:0xffffff})));m.castShadow=m.receiveShadow=true;gCel.add(m)});
 
@@ -365,11 +378,11 @@ const plat=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 bl.onclick=()=>ouvre(bl,()=>{side.innerHTML='<h2>Enseignes</h2><input id="q" type="search" placeholder="Enseigne, cellule, pôle" aria-label="Chercher une enseigne, une cellule ou un pôle"><ul id="list"></ul>';const f=()=>{const q=plat($('#q').value).replace(/œ/g,'oe').trim(),L=cells.filter(c=>plat(c.nom+' '+c.code+' '+CAT[c.cat]).replace(/œ/g,'oe').includes(q)).sort((a,b)=>(a.sans||0)-(b.sans||0)||a.nom.localeCompare(b.nom,'fr',{numeric:true}));if(!L.length){const li=document.createElement('li');li.textContent='Aucune enseigne à ce nom.';$('#list').replaceChildren(li);return}$('#list').replaceChildren(...L.map(c=>{const li=document.createElement('li'),b=document.createElement('button'),i=document.createElement('i'),s=document.createElement('span'),m=document.createElement('small');i.style.background=c.sans?'#8f8a84':PAL[c.cat];s.textContent=c.nom;m.textContent=CAT[c.cat].replace('Pôle r','R');b.append(i,s,m);b.onclick=()=>choisir(c,true);li.append(b);return li}))};$('#q').oninput=f;f()});
 bs.onclick=()=>ouvre(bs,()=>{side.innerHTML=`<h2>Sources</h2><div id="src"><ul>
 <li>Pôles, cellules, galets et restaurants : tracés vectoriels du plan du centre (août 2025), calés sur la BD TOPO de l'IGN. Contours des galets repris sur le relevé laser.</li>
-<li>Enveloppe et auvent : lignes relevées sur la photo aérienne et le relevé laser ; profil d'après la coupe côté ouest de mars 2023 (AAVP, Antonio Virga) : tôle d'aluminium perforée blanc nacré, 12 m de haut.</li>
+<li>Enveloppe et auvent : lignes relevées sur la photo aérienne et le relevé laser ; profil d'après la coupe côté ouest de mars 2023 (AAVP, Antonio Virga) : tôle d'aluminium perforée blanc nacré, 12 m de haut, sur ossature galvanisée. Perforations en losanges d'après les photos du centre ; auvent vers 7 m devant les pôles Nord et Sud, vers 5 m devant les pôles Est et Ouest (CPTA).</li><li>Arrière des pôles : bardage métallique nervuré clair, d'après les photos de chantier de 2021. Restaurants : bardage sombre à lames verticales.</li>
 <li>Toitures : relevé laser LiDAR HD lissé, équipements retirés, revêtu de la photo aérienne.</li>
 <li>Enseignes : plan d'août 2025 recoupé avec le site du centre, lu le 22/12/2026. Une cellule reste sans nom quand son enseigne du plan n'est plus sur le site.</li>
 <li>Environnement sur 2,6 km de côté : photo BD ORTHO, bâtiments et rues BD TOPO, relief et arbres LiDAR HD. Source : IGN, licence ouverte Etalab 2.0, données lues le 22/12/2026.</li></ul>
-<h2>Représentation indicative</h2><ul><li>Forme exacte des arches des trois porches, trame de la tôle perforée, charpente au-dessus de la voie de livraison.</li><li>Part vitrée des galets et des restaurants, portes, matière des façades des restaurants.</li><li>Lettres des enseignes : le nom, pas le logo.</li><li>Passants, candélabres, voitures en circulation. Les voitures garées sont celles de la photo aérienne.</li><li>Parkings souterrains non représentés.</li></ul></div>`});
+<h2>Représentation indicative</h2><ul><li>Forme exacte des arches des trois porches, trame de la tôle perforée, charpente au-dessus de la voie de livraison.</li><li>Part vitrée des galets et des restaurants, portes de livraison et issues à l'arrière des pôles, enseigne haute des grandes façades.</li><li>Lettres des enseignes : le nom, pas le logo.</li><li>Passants, candélabres, voitures en circulation. Les voitures garées sont celles de la photo aérienne.</li><li>Parkings souterrains non représentés.</li></ul></div>`});
 
 
 
