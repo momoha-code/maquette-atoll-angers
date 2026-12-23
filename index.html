@@ -248,7 +248,10 @@ function etape(i){const L=c.presentation;pas=Math.max(0,Math.min(L.length-1,i));
 function presenter(){ferme();if(apied)c.pied.sortir();if(c.fermerFiche)c.fermerFiche();if(typeof c.presentation==='function'){c.presentation();return}garde=photo();document.body.classList.add('u-pres');pres.hidden=false;etape(0);pres.querySelector('.s').focus({preventScroll:true})}
 function finPres(){if(pas<0)return;pas=-1;pres.hidden=true;document.body.classList.remove('u-pres');pose(garde);c.vues.ensemble();relire();maj()}
 function reinit(){ferme();if(pas>=0){pas=-1;pres.hidden=true;document.body.classList.remove('u-pres')}if(apied)c.pied.sortir();if(c.fermerFiche)c.fermerFiche();pose(init);c.vues.ensemble();relire();maj()}
-function monter(cfg){c=cfg;X=TX[c.langue||'fr'];card=Q('#card');if(card)card.classList.add('uf');
+function monter(cfg){c=cfg;
+ // une ossature isolée se quitte dès qu'on change un élément, un projet, ou qu'on cherche un lieu
+ if(c.seuls){const q=()=>{if(c.seuls.includes(c.modes.get()))c.modes.set(c.modes.liste[0].id)};for(const r of[...(c.elements||[]),...(c.projets||[])]){const s=r.set;r.set=v=>{q();s(v)}}const l=c.recherche.liste;c.recherche.liste=()=>l().map(o=>({...o,aller:()=>{q();o.aller()}}))}
+ X=TX[c.langue||'fr'];card=Q('#card');if(card)card.classList.add('uf');
  rappel=bouton('',()=>{if(nomP!=='projets')ouvre('projets')});tete=E('div',{id:'u-tete',class:'u uv'},E('h1',{},c.nom),c.ville?E('p',{},c.ville):null,rappel);
  const bn=E('button',{type:'button',id:'u-nord',class:'ic','aria-label':X.nord,title:X.nord,on:{click:()=>{c.nord();maj()}}});if(c.boussole){c.boussole.removeAttribute('tabindex');c.boussole.removeAttribute('role');bn.append(c.boussole)}
  bR=E('button',{type:'button',id:'u-reinit',on:{click:reinit}},ico('reinit'),X.reinit);
@@ -267,7 +270,8 @@ function monter(cfg){c=cfg;X=TX[c.langue||'fr'];card=Q('#card');if(card)card.cla
  // l'état d'ouverture de la caméra se lit une fois son mouvement d'arrivée terminé
  setTimeout(lire,400);
  return api}
-let lireN=0;const lire=()=>{if(c.enMouvement&&c.enMouvement()&&lireN++<80){setTimeout(lire,150);return}lireN=0;if(c.camera)cam0=c.camera();bR.hidden=!change()},relire=()=>{cam0=null;setTimeout(lire,300)};
+// ?presentation=3 dans l'adresse ouvre directement la troisième étape
+let lireN=0,lien=0;const lire=()=>{if(c.enMouvement&&c.enMouvement()&&lireN++<80){setTimeout(lire,150);return}lireN=0;if(c.camera)cam0=c.camera();bR.hidden=!change();if(!lien){lien=1;const n=+new URLSearchParams(location.search).get('presentation');if(n>=1&&Array.isArray(c.presentation)){presenter();etape(n-1)}}},relire=()=>{cam0=null;setTimeout(lire,300)};
 // étiquettes : jamais sous un bouton, jamais coupées, huit au plus sur téléphone en vue d'ensemble. L : {l, x, y, vu, ok, sel} déjà triées
 function etiquettes(L,loin){const W=innerWidth,H=innerHeight,now=performance.now();if(now-zt>250){zt=now;zones=[];for(const s of['#u-tete','#u-droite','#u-barre','#u-panneau','#u-pres','#card','#u-credit','#u-quit']){const e=Q(s);if(!e||e.hidden)continue;if(s==='#u-droite'){for(const b of e.children){const r=b.getBoundingClientRect();if(r.width>2)zones.push([r.left-5,r.top-5,r.right+5,r.bottom+5])}continue}const r=e.getBoundingClientRect();if(r.width>2&&r.height>2)zones.push([r.left-5,r.top-5,r.right+5,r.bottom+5])}}
  const box=zones.slice(),max=tel()||couche()?(loin?8:14):70;let n=0;
@@ -672,14 +676,25 @@ await jauge(1,'',.3);fini();
 
 /*UIC-DEBUT*/
 // ---------- interface commune : raccord au moteur des maquettes (Waves, L'Atoll, My Place, Ma Petite Madelaine)
-let uOK=false;C.layers.enableAll();
+let uOK=false,uMasque=-1,uIsole=false,uFond=null;C.layers.enableAll();RC.layers.enableAll();
+// ce que la caméra voit : les calques allumés, ou le seul calque 30 quand une ossature est isolée
+const uVoit=()=>{C.layers.mask=uIsole?1<<30:uMasque};
 // un calque = une série d'objets affichés ou masqués ensemble, sans toucher aux projets ni aux groupes du moteur
-const calque=(n,objets)=>{for(const o of objets)o.layers.set(n);return{get:()=>C.layers.isEnabled(n),set:v=>{if(v)C.layers.enable(n);else C.layers.disable(n);R.shadowMap.needsUpdate=true;kick(4)}}};
+const calque=(n,objets)=>{for(const o of objets)o.layers.set(n);return{get:()=>!!(uMasque&1<<n),set:v=>{uMasque=v?uMasque|1<<n:uMasque&~(1<<n);uVoit();R.shadowMap.needsUpdate=true;kick(4)}}};
+// montre ces groupes seuls sur fond sombre, sans changer l'état du reste ; isoler(null) rend le site
+const isoler=garde=>{const v=!!garde;if(v){for(const g of garde)g.traverse(o=>o.layers.enable(30));S.traverse(o=>{if(o.isLight)o.layers.enable(30)})}
+ if(v&&!uIsole){uFond=S.background;S.background=new T.Color(0x1c1a18);S.fog.color.set(0x1c1a18)}if(!v&&uIsole)S.background=uFond;
+ const f=uIsole&&!v;uIsole=v;uVoit();document.body.classList.toggle('seule',v);if(f)soleil(+$('#h').value);R.shadowMap.needsUpdate=true;kick(4)};
+const uTel=()=>C.aspect<.8;
+// coupe horizontale de l'enveloppe des bâtiments : le plan n'est posé sur une matière que le temps de dessiner ces objets, le mobilier qui partage la matière reste entier
+const uCoupe=(objets,max,ouvre)=>{let h=max,pose=false;const plan=new T.Plane(new T.Vector3(0,-1,0),max),P=[plan];
+ const branche=v=>{if(v===pose)return;pose=v;R.localClippingEnabled=v;for(const o of objets){if(v){o.userData.cp=[o.onBeforeRender,o.onAfterRender,o.castShadow];const[a,b]=o.userData.cp;o.castShadow=false;o.onBeforeRender=function(r,s,c,g,m,k){m.clippingPlanes=P;a.call(this,r,s,c,g,m,k)};o.onAfterRender=function(r,s,c,g,m,k){m.clippingPlanes=null;b.call(this,r,s,c,g,m,k)}}else{[o.onBeforeRender,o.onAfterRender,o.castShadow]=o.userData.cp}}};
+ return{id:'coupe',nom:'Hauteur de coupe des bâtiments',min:1,max,pas:.1,get:()=>h,set:v=>{h=v;plan.constant=v;const c=v<max-.05;branche(c);if(c&&ouvre)ouvre();R.shadowMap.needsUpdate=true;kick(4)},texte:v=>v>max-.05?'Bâtiments entiers':v.toFixed(1).replace('.',',')+' m',gauche:'Au-dessus du sol'}};
 const meshes=(g,f)=>{const L=[];g.traverse(o=>{if((o.isMesh||o.isLineSegments||o.isPoints)&&(!f||f(o)))L.push(o)});return L};
 const uNord=()=>{const a=-uAngle*rad,n=cam.th+Math.atan2(Math.sin(a-cam.th),Math.cos(a-cam.th));goal={a:{t:cam.t.clone(),r:cam.r,th:cam.th,ph:cam.ph},b:{t:cam.t.clone(),r:cam.r,th:n,ph:cam.ph},k:0,d:1.3};kick()};
 {const p0=pied;pied=v=>{p0(v);if(uOK)UIC.api.surPied(!!walk)}}
 let uTouche=false;addEventListener('pointerup',e=>{if(e.target===cv){uTouche=true;setTimeout(()=>{uTouche=false})}},true);
-{const c0=choisir;choisir=(o,v)=>{const p=uOK&&uTouche&&UIC.api.panneau();c0(o,v);if(!uOK)return;if(sel)UIC.api.surFiche();else if(p&&!v&&(UIC.api.tel()||UIC.api.couche()))UIC.api.fermer();else UIC.api.maj()}}
+{const c0=choisir;choisir=(o,v)=>{if(uIsole&&o&&!v)return;const p=uOK&&uTouche&&UIC.api.panneau();c0(o,v);if(!uOK)return;if(sel)UIC.api.surFiche();else if(p&&!v&&(UIC.api.tel()||UIC.api.couche()))UIC.api.fermer();else UIC.api.maj()}}
 const uTri=(a,b)=>(b.o===sel)-(a.o===sel)||(b.o.nw||0)-(a.o.nw||0)||(b.o.surf||1)/b.d-(a.o.surf||1)/a.d;
 const uCommun=()=>({dessiner:()=>kick(4),
  camera:()=>[cam.t.x,cam.t.y,cam.t.z,cam.r,Math.sin(cam.th),Math.cos(cam.th),cam.ph],enMouvement:()=>!!goal,nord:uNord,boussole:$('#n'),
@@ -692,29 +707,33 @@ const uMonte=(cfg,etq,loin)=>{etiq=()=>{const W=innerWidth,H=innerHeight,L=etq()
 const uVoir=(V,P)=>k=>{pied(false);go(...(C.aspect<.8&&P[k]||V[k]))};
 // ---------- L'Atoll
 const uAngle=NORD;
-{const voir=uVoir(V,{Ensemble:[4,0,-2,440,-22,52],Plan:[4,0,-2,440,0,88.9],Quartier:[4,-10,-2,650,-28,40]});
- const cA=calque(3,meshes(S,o=>o.material===lm)),cV=calque(4,meshes(S,o=>o.material===cm||o.material===cm2)),cB=calque(5,meshes(S,o=>o.userData.vois)),cE=calque(6,meshes(gEns));
+{const voir=uVoir(V,{Ensemble:[4,0,-2,490,-22,52],Plan:[4,0,-2,440,0,88.9],Quartier:[4,-10,-2,650,-28,40],Promenade:[39,2.9,-123.9,18,275.9,2]});
+ const cT=calque(1,meshes(haut)),cF=calque(2,meshes(shell)),cA=calque(3,meshes(S,o=>o.material===lm)),cV=calque(4,meshes(S,o=>o.material===cm||o.material===cm2)),cB=calque(5,meshes(S,o=>o.userData.vois)),cE=calque(6,meshes(gEns));
  // deux affichages : complet, ou cellules en couleur sans toiture ni façades
  // affichages : complet, cellules en couleur sans toiture ni façades, ossature ou charpente seules (d'après les dossiers des ouvrages exécutés)
  let aff='complet';const merch=v=>{MERCH.visible=v;kick(4)},special=()=>aff==='ossature'||aff==='charpente'||aff==='structure',aO=OSS.children.length>0,aC=CH.children.length>0;
- const affiche=m=>{coupe(m==='cellules');const s=m==='ossature'||m==='charpente'||m==='structure';if(s){choisir(null);merch(false);for(const g of[shell,haut,peau,gEns])g.visible=false}OSS.visible=m==='ossature'||m==='structure';CH.visible=m==='charpente'||m==='structure';aff=m;R.shadowMap.needsUpdate=true;kick(4)};
- const cadrer=(...a)=>{pied(false);go(...a)};
- const V1=V;uMonte({...uCommun(),nom:'L’Atoll',ville:'Angers, Beaucouzé',credit:'Environnement : © IGN',
-  vues:{ensemble:()=>voir('Ensemble'),quartier:()=>voir('Quartier'),plan:()=>voir('Plan'),lieux:['Promenade','Galets','Restauration','Porche nord'].map(k=>({nom:k,aller:()=>voir(k)})).concat([{nom:'Parking nord',aller:()=>cadrer(-15,-3,-245,175,0,58)},{nom:'Plan de commercialisation',aller:()=>{if(aff!=='complet')affiche('complet');merch(true);voir('Plan')}}])},
+ const affiche=m=>{coupe(m==='cellules');const s=m==='ossature'||m==='charpente'||m==='structure';if(s){choisir(null);merch(false);for(const g of[shell,haut,peau,gEns])g.visible=false}OSS.visible=m==='ossature'||m==='structure';CH.visible=m==='charpente'||m==='structure';cT.set(true);cF.set(true);if(m==='place'){cT.set(false);OSS.visible=CH.visible=true}aff=m;isoler(s?[OSS,CH]:null);R.shadowMap.needsUpdate=true;kick(4)};
+ // toiture ou façades retirées : la structure relevée dans les plans apparaît à leur place
+ const dessous=()=>{const v=!(cT.get()&&cF.get());OSS.visible=CH.visible=v;aff=cT.get()?'complet':cF.get()?'place':'complet'},peel=c=>v=>{if(aff!=='complet'&&aff!=='place')affiche('complet');c.set(v);dessous();kick(4)};
+ const cadrer=(...a)=>{pied(false);go(...a)},cad=(o,t)=>cadrer(...(uTel()?t:o));
+ const V1=V;for(const t of tags)t.l.className='';
+ uMonte({...uCommun(),seuls:['ossature','charpente','structure'],nom:'L’Atoll',ville:'Angers, Beaucouzé',credit:'Environnement : © IGN',
+  vues:{ensemble:()=>voir('Ensemble'),quartier:()=>voir('Quartier'),plan:()=>voir('Plan'),lieux:['Promenade','Galets','Restauration','Porche nord'].map(k=>({nom:k,aller:()=>voir(k)})).concat([{nom:'Vagues de l’auvent',aller:()=>cadrer(-108,7,-59,70,63,8)},{nom:'Parking nord',aller:()=>cadrer(-15,-3,-245,175,0,58)},{nom:'Plan de commercialisation',aller:()=>{if(aff!=='complet')affiche('complet');merch(true);voir('Plan')}}])},
   projets:[],
-  modes:{liste:[{id:'complet',nom:'Complet'},{id:'cellules',nom:'Sans toiture, cellules en couleur'},...(aO?[{id:'ossature',nom:'Ossature seule'}]:[]),...(aC?[{id:'charpente',nom:'Charpente seule'}]:[]),...(aO&&aC?[{id:'structure',nom:'Ossature et charpente'}]:[])],get:()=>aff,set:affiche,pied:['complet']},
-  elements:[{id:'resille',nom:'Résille et auvent',get:()=>peau.visible,set:v=>{if(aff!=='complet')affiche('complet');peau.visible=v;R.shadowMap.needsUpdate=true;kick(4)}},{id:'enseignes',nom:'Enseignes en façade',get:cE.get,set:cE.set},{id:'noms',nom:'Noms',get:()=>noms,set:v=>{noms=v;kick(3)}},{id:'arbres',nom:'Arbres',get:cA.get,set:cA.set},{id:'voitures',nom:'Voitures',get:cV.get,set:cV.set},{id:'voisins',nom:'Bâtiments voisins',get:cB.get,set:cB.set},...(RES.children.length?[{id:'reseaux',nom:'Réseaux enterrés',statut:'Récolement de 2012, parking nord de 2026',get:()=>RES.visible,set:v=>{RES.visible=v;kick(4)}}]:[]),{id:'merch',nom:'Plan de commercialisation',statut:'Plan d’août 2025, posé sur les toitures',get:()=>MERCH.visible,set:v=>{if(v&&special())affiche('complet');merch(v)}}],
-  reglages:RES.children.map(g=>({id:'res-'+g.userData.id,replie:'Réseaux affichés',nom:g.name,statut:g.userData.statut,get:()=>g.visible,set:v=>{g.visible=v;if(v)RES.visible=true;kick(4)}})).concat([...OSS.children,...CH.children].map((e,k)=>({id:'fam'+k,replie:'Familles de la structure',nom:e.name,get:()=>e.visible,set:v=>{e.visible=v;R.shadowMap.needsUpdate=true;kick(4)}}))),
+  modes:{liste:[{id:'complet',nom:'Complet'},{id:'cellules',nom:'Sans toiture, cellules en couleur'},...(aO&&aC?[{id:'place',nom:'Sans toiture, structure en place'}]:[]),...(aO?[{id:'ossature',nom:'Ossature seule'}]:[]),...(aC?[{id:'charpente',nom:'Charpente seule'}]:[]),...(aO&&aC?[{id:'structure',nom:'Ossature et charpente'}]:[])],get:()=>aff,set:affiche,pied:['complet']},
+  elements:[{id:'toiture',nom:'Toiture',get:cT.get,set:peel(cT)},{id:'facades',nom:'Façades',get:cF.get,set:peel(cF)},{id:'resille',nom:'Résille et auvent',get:()=>peau.visible,set:v=>{if(aff!=='complet')affiche('complet');peau.visible=v;R.shadowMap.needsUpdate=true;kick(4)}},{id:'enseignes',nom:'Enseignes en façade',get:cE.get,set:cE.set},{id:'noms',nom:'Noms',get:()=>noms,set:v=>{noms=v;kick(3)}},{id:'arbres',nom:'Arbres',get:cA.get,set:cA.set},{id:'voitures',nom:'Voitures',get:cV.get,set:cV.set},{id:'voisins',nom:'Bâtiments voisins',get:cB.get,set:cB.set},...(RES.children.length?[{id:'reseaux',nom:'Réseaux enterrés',statut:'Récolement de 2012, parking nord de 2026',get:()=>RES.visible,set:v=>{RES.visible=v;kick(4)}}]:[]),{id:'merch',nom:'Plan de commercialisation',statut:'Plan d’août 2025, posé sur les toitures',get:()=>MERCH.visible,set:v=>{if(v&&special())affiche('complet');merch(v)}}],
+  reglages:[uCoupe([shell,haut,peau,gEns].flatMap(g=>meshes(g)),19,()=>{if(aff!=='complet'&&aff!=='place')affiche('complet');OSS.visible=CH.visible=true}),...RES.children.map(g=>({id:'res-'+g.userData.id,replie:'Réseaux affichés',nom:g.name,statut:g.userData.statut,get:()=>g.visible,set:v=>{g.visible=v;if(v)RES.visible=true;kick(4)}})).concat([...OSS.children,...CH.children].map((e,k)=>({id:'fam'+k,replie:'Familles de la structure',nom:e.name,get:()=>e.visible,set:v=>{e.visible=v;R.shadowMap.needsUpdate=true;kick(4)}})))],
   recherche:{indice:'Enseigne, cellule, pôle',liste:()=>cells.slice().sort((a,b)=>(a.sans||0)-(b.sans||0)||a.nom.localeCompare(b.nom,'fr',{numeric:true})).map(c=>({nom:c.nom,detail:CAT[c.cat]+(c.code?', cellule '+c.code:''),couleur:c.sans?'#8f8a84':PAL[c.cat],mots:c.code,aller:()=>choisir(c,true)}))},
   presentation:[
    {titre:'L’Atoll',texte:'Un centre commercial en anneau, à Beaucouzé près d’Angers. Quatre pôles entourent une cour plantée.',faire:()=>voir('Ensemble')},
-   {titre:'La résille',texte:'Une enveloppe de tôle perforée blanche fait le tour du centre. Elle monte à 12 m au-dessus de la voie de livraison.',faire:()=>cadrer(-108,5,-158,150,216,16)},
+   {titre:'La résille',texte:'Une enveloppe de tôle perforée blanche fait le tour du centre. Elle monte à 12 m et se relève en arche au-dessus des trois porches, jusqu’à 18,5 m au nord-est.',faire:()=>cad([-108,5,-158,150,216,16],[-108,7,-158,78,216,9])},
    {titre:'La promenade',texte:'Les vitrines donnent sur une promenade couverte par un auvent, tout autour de la cour.',faire:()=>voir('Promenade')},
-   {titre:'Les galets',texte:'Douze petits bâtiments aux formes arrondies bordent la cour, face aux pôles.',faire:()=>voir('Galets')},
-   {titre:'Le pôle restauration',texte:'Les restaurants sont regroupés au cœur du site.',faire:()=>voir('Restauration')},
+   {titre:'Les vagues de l’auvent',texte:'En trois endroits, l’auvent et la façade se soulèvent en vague, jusqu’à 17 à 19 m de haut.',faire:()=>cadrer(-108,7,-59,70,63,8)},
+   {titre:'Les galets',texte:'Douze petits bâtiments bordent la cour, face aux pôles : sept galets d’origine à coque blanche et cinq galets récents habillés de zinc.',faire:()=>voir('Galets')},
+   {titre:'Le pôle restauration',texte:'Les restaurants sont regroupés au cœur du site, avec leurs terrasses sous parasols.',faire:()=>voir('Restauration')},
    {titre:'Les cellules',texte:'Chaque cellule apparaît ici dans la couleur de son pôle. Touchez-en une pour lire son enseigne et son emprise.',faire:()=>{affiche('cellules');voir('Ensemble')}},
    {titre:'Le parking nord',texte:'Le nouveau parking nord est en service, avec son bassin de rétention et un cheminement piéton vers le centre.',faire:()=>cadrer(-35,0,-240,170,-28,38)}]},
-  ()=>[...cells,...tags].map(c=>({o:c,l:c.l,p:[c.lp[0],c.h+1.2,c.lp[1]],vis:existe(c)&&(c===sel||!(c.loin&&cam.r<=250))})),330);
+  ()=>[...cells,...tags].map(c=>({o:c,l:c.l,p:[c.lp[0],c.h+1.2,c.lp[1]],vis:existe(c)&&(c===sel||C.position.y>6.5&&!(c.loin&&cam.r<=250)&&(cam.r>110||Math.hypot(c.lp[0]-cam.t.x,c.lp[1]-cam.t.z)<Math.max(70,cam.r*1.5)))})),330);
 }
 /*UIC-FIN*/
 })().catch(e=>{const l=document.querySelector('#load .et');if(l)l.textContent="La maquette n'a pas pu s'afficher sur cet appareil (affichage 3D indisponible ou mémoire insuffisante).";setTimeout(()=>{throw e})})</script></body></html>
